@@ -1,0 +1,74 @@
+<div class="animate-fade-in-up">
+  
+  <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+    <div>
+      <h1 class="text-3xl font-bold tracking-tight text-white mb-1">Jury & Staff Directory</h1>
+      <p class="text-gray-400 text-sm">Manage professors, assign roles, and check availability.</p>
+    </div>
+    
+    <div class="flex gap-3">
+      <div class="relative group">
+        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+          <svg class="w-4 h-4 text-gray-500 group-focus-within:text-brand-glow transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+        </div>
+        <input type="text" placeholder="Search staff..." class="pl-10 pr-4 py-2 rounded-lg bg-gray-900/50 border border-gray-700/50 text-white text-sm focus:outline-none focus:border-brand-glow focus:ring-1 focus:ring-brand-glow transition-all w-64">
+      </div>
+      
+      <button class="px-5 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 border border-gray-700 text-white text-sm font-medium transition-all duration-300 flex items-center gap-2 shadow-lg">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path></svg>
+        Add Member
+      </button>
+    </div>
+  </div>
+
+  @if (isLoading) {
+    <div class="flex justify-center items-center h-64 rounded-2xl bg-brand-card/30 border border-gray-800/50 backdrop-blur-xl">
+      <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-brand-glow"></div>
+    </div>
+  } @else {
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      @for (staff of staffList; track staff.id) {
+        <div class="relative group rounded-2xl bg-brand-card/30 border border-gray-800/50 backdrop-blur-xl p-6 hover:bg-brand-card/50 hover:border-gray-600 transition-all duration-300 overflow-hidden shadow-xl">
+          
+          <div class="absolute -right-12 -top-12 w-40 h-40 bg-gradient-to-br {{staff.avatarColor}} opacity-0 group-hover:opacity-15 blur-[40px] transition-opacity duration-500 pointer-events-none rounded-full"></div>
+          
+          <div class="flex items-start justify-between mb-4 relative z-10">
+            <div class="w-14 h-14 rounded-xl bg-gradient-to-br {{staff.avatarColor}} p-[1px] shadow-lg">
+              <div class="w-full h-full bg-gray-900 rounded-xl flex items-center justify-center">
+                <span class="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-br {{staff.avatarColor}}">
+                  {{staff.name.charAt(0)}}
+                </span>
+              </div>
+            </div>
+            
+            <span class="px-2.5 py-1 rounded-full text-xs font-medium border flex items-center"
+                  [ngClass]="{
+                    'bg-emerald-500/10 text-emerald-400 border-emerald-500/20': staff.status === 'Available',
+                    'bg-amber-500/10 text-amber-400 border-amber-500/20': staff.status === 'In Defense',
+                    'bg-red-500/10 text-red-400 border-red-500/20': staff.status === 'Unavailable'
+                  }">
+              @if (staff.status === 'In Defense') {
+                <span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-500 mr-1.5 animate-pulse"></span>
+              }
+              {{staff.status}}
+            </span>
+          </div>
+
+          <div class="relative z-10">
+            <h3 class="text-lg font-bold text-white mb-1 group-hover:text-brand-glow transition-colors">{{staff.name}}</h3>
+            <p class="text-sm text-gray-400 mb-4">{{staff.department}}</p>
+            
+            <div class="flex items-center justify-between pt-4 border-t border-gray-800/50">
+              <div class="text-xs font-mono text-gray-500">{{staff.id}}</div>
+              <div class="text-xs font-medium px-3 py-1 rounded-md bg-gray-800 text-gray-300">
+                Role: <span class="text-white">{{staff.role}}</span>
+              </div>
+            </div>
+          </div>
+          
+        </div>
+      }
+    </div>
+  }
+
+</div>

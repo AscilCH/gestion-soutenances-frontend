@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { JuryManager } from './jury-manager';
+import { Jurys } from './jurys';
 
-describe('JuryManager', () => {
-  let component: JuryManager;
-  let fixture: ComponentFixture<JuryManager>;
+describe('Jurys', () => {
+  let component: Jurys;
+  let fixture: ComponentFixture<Jurys>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [JuryManager]
+      imports: [Jurys]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(JuryManager);
+    fixture = TestBed.createComponent(Jurys);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

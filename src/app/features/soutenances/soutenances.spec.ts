@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { SoutenanceList } from './soutenance-list';
+import { Soutenances } from './soutenances';
 
-describe('SoutenanceList', () => {
-  let component: SoutenanceList;
-  let fixture: ComponentFixture<SoutenanceList>;
+describe('Soutenances', () => {
+  let component: Soutenances;
+  let fixture: ComponentFixture<Soutenances>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SoutenanceList]
+      imports: [Soutenances]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(SoutenanceList);
+    fixture = TestBed.createComponent(Soutenances);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

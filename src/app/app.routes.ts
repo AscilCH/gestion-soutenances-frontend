@@ -4,18 +4,20 @@ export const routes: Routes = [
   { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
   { 
     path: 'dashboard', 
-    loadComponent: () => import('./features/dashboard/dashboard.component').then(m => m.DashboardComponent) 
+    loadComponent: () => import('./features/dashboard/dashboard').then(m => m.DashboardComponent) 
   },
   { 
     path: 'soutenances', 
-    loadComponent: () => import('./features/soutenances/soutenance-list/soutenance-list.component').then(m => m.SoutenanceListComponent) 
+    // FIXED: Changed m.Soutenances to m.SoutenancesComponent
+    loadComponent: () => import('./features/soutenances/soutenances').then(m => m.SoutenancesComponent) 
   },
   { 
     path: 'jurys', 
-    loadComponent: () => import('./features/jurys/jury-manager/jury-manager.component').then(m => m.JuryManagerComponent) 
+    // FIXED: Changed m.Jurys to m.JurysComponent
+    loadComponent: () => import('./features/jurys/jurys').then(m => m.JurysComponent) 
   },
   { 
     path: 'planning', 
-    loadComponent: () => import('./features/salles/planning/planning.component').then(m => m.PlanningComponent) 
+    loadComponent: () => import('./features/salles/salles').then(m => m.SallesComponent) 
   }
 ];
