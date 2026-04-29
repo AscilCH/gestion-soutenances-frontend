@@ -28,4 +28,32 @@ export class SalleService {
       })
     );
   }
+  // À rajouter dans ton SalleService
+// On remplace Partial<any> par any pour satisfaire le compilateur strict
+  create(salle: any): Observable<any> {
+    const newSalle = {
+      id: `RM-${Math.floor(Math.random() * 1000)}`,
+      name: salle.name,
+      type: salle.type,
+      capacity: salle.capacity,
+      status: salle.status || 'Available',
+      currentDefense: null,
+      equipment: []
+    };
+    this.mockSalles.unshift(newSalle);
+    return of(newSalle);
+  }
+
+update(id: string, salle: any): Observable<any> {
+    const index = this.mockSalles.findIndex(s => s.id === id);
+    if (index !== -1) {
+      this.mockSalles[index] = { ...this.mockSalles[index], ...salle };
+    }
+    return of(this.mockSalles[index]);
+  }
+
+  delete(id: string): Observable<boolean> {
+    this.mockSalles = this.mockSalles.filter(s => s.id !== id);
+    return of(true);
+  }
 }

@@ -1,0 +1,143 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1120]/70 backdrop-blur-sm animate-fade-in font-sans">
+  
+  <div class="bg-white shadow-2xl rounded-2xl w-full max-w-[750px] overflow-hidden">
+    
+    <!-- En-tête -->
+    <div class="px-6 py-4 flex justify-between items-center border-b border-gray-100">
+      <div class="flex items-center gap-3">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+        <h2 class="text-[17px] font-bold text-gray-800">
+          {{ soutenance?.statut === 'Planifiée' ? 'Modifier la planification' : 'Planifier la Soutenance' }}
+        </h2>
+      </div>
+      <button type="button" (click)="onCancel()" class="text-gray-400 hover:text-gray-600 transition-colors p-1 rounded-md hover:bg-gray-100">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <form [formGroup]="planifierForm" (ngSubmit)="onSubmit()" class="p-6">
+      <div class="grid grid-cols-2 gap-5 mb-6">
+        
+        <!-- Bloc 1 : Date & Lieu -->
+        <div class="bg-[#F4F5F7] p-5 rounded-xl border border-gray-100/50">
+          <div class="flex items-center gap-2 mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <h3 class="text-[11px] font-bold text-gray-800 uppercase tracking-widest">CRÉNEAU & SALLE</h3>
+          </div>
+          <div class="space-y-4">
+            <div>
+              <label class="block text-[11px] font-medium text-gray-500 mb-1.5">Date prévue</label>
+              <input type="date" formControlName="date"
+                     class="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-md outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 text-sm text-gray-800 shadow-sm transition-shadow">
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-gray-500 mb-1.5">Heure de début</label>
+              <input type="time" formControlName="heureDebut"
+                     class="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-md outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 text-sm text-gray-800 shadow-sm transition-shadow">
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-gray-500 mb-1.5">Salle d'examen</label>
+              <select formControlName="idSalle" class="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-md outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 text-sm text-gray-800 shadow-sm transition-shadow">
+                <option value="" disabled selected>Sélectionner la salle...</option>
+                <option *ngFor="let salle of mockSalles" [value]="salle.id">{{ salle.nomSalle }}</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bloc 2 : Jury (Autocomplétion) -->
+        <div class="bg-[#F4F5F7] p-5 rounded-xl border border-gray-100/50">
+          <div class="flex items-center gap-2 mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+            <h3 class="text-[11px] font-bold text-gray-800 uppercase tracking-widest">JURY ÉVALUATEUR</h3>
+          </div>
+          
+          <div class="space-y-3">
+            <!-- Pésident -->
+            <div class="relative z-30">
+              <label class="block text-[11px] font-medium text-gray-500 mb-1">Président</label>
+              <input type="text" formControlName="presidentSearch" placeholder="Rechercher..."
+                     (focus)="showPresidentDropdown = true" (blur)="hideDropdown('president')"
+                     class="w-full px-3 py-2 bg-white border border-gray-200 rounded-md outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 text-sm text-gray-800 shadow-sm transition-shadow">
+              
+              <div *ngIf="showPresidentDropdown && filteredPresidents.length > 0" class="absolute left-0 right-0 top-[56px] bg-white border border-gray-100 rounded-lg shadow-xl max-h-32 overflow-y-auto">
+                <ul class="py-1 text-[13px] text-gray-700">
+                  <li *ngFor="let e of filteredPresidents" (mousedown)="selectPresident(e)" class="px-3 py-1.5 hover:bg-yellow-50 hover:text-yellow-600 cursor-pointer">
+                    {{e.nom}} {{e.prenom}}
+                  </li>
+                </ul>
+              </div>
+              <div *ngIf="selectedPresident" class="mt-1 flex items-center gap-2 px-2 py-1 bg-yellow-50 border border-yellow-200 rounded">
+                <svg class="w-3.5 h-3.5 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+                <span class="text-[11px] font-medium text-gray-800">{{selectedPresident.nom}} {{selectedPresident.prenom}}</span>
+              </div>
+            </div>
+
+            <!-- Rapporteur -->
+            <div class="relative z-20">
+              <label class="block text-[11px] font-medium text-gray-500 mb-1">Rapporteur</label>
+              <input type="text" formControlName="rapporteurSearch" placeholder="Rechercher..."
+                     (focus)="showRapporteurDropdown = true" (blur)="hideDropdown('rapporteur')"
+                     class="w-full px-3 py-2 bg-white border border-gray-200 rounded-md outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 text-sm text-gray-800 shadow-sm transition-shadow">
+              
+              <div *ngIf="showRapporteurDropdown && filteredRapporteurs.length > 0" class="absolute left-0 right-0 top-[56px] bg-white border border-gray-100 rounded-lg shadow-xl max-h-32 overflow-y-auto">
+                <ul class="py-1 text-[13px] text-gray-700">
+                  <li *ngFor="let e of filteredRapporteurs" (mousedown)="selectRapporteur(e)" class="px-3 py-1.5 hover:bg-yellow-50 hover:text-yellow-600 cursor-pointer">
+                    {{e.nom}} {{e.prenom}}
+                  </li>
+                </ul>
+              </div>
+              <div *ngIf="selectedRapporteur" class="mt-1 flex items-center gap-2 px-2 py-1 bg-yellow-50 border border-yellow-200 rounded">
+                <svg class="w-3.5 h-3.5 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+                <span class="text-[11px] font-medium text-gray-800">{{selectedRapporteur.nom}} {{selectedRapporteur.prenom}}</span>
+              </div>
+            </div>
+
+            <!-- Examinateur -->
+            <div class="relative z-10">
+              <label class="block text-[11px] font-medium text-gray-500 mb-1">Examinateur</label>
+              <input type="text" formControlName="examinateurSearch" placeholder="Rechercher..."
+                     (focus)="showExaminateurDropdown = true" (blur)="hideDropdown('examinateur')"
+                     class="w-full px-3 py-2 bg-white border border-gray-200 rounded-md outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 text-sm text-gray-800 shadow-sm transition-shadow">
+              
+              <div *ngIf="showExaminateurDropdown && filteredExaminateurs.length > 0" class="absolute left-0 right-0 top-[56px] bg-white border border-gray-100 rounded-lg shadow-xl max-h-32 overflow-y-auto">
+                <ul class="py-1 text-[13px] text-gray-700">
+                  <li *ngFor="let e of filteredExaminateurs" (mousedown)="selectExaminateur(e)" class="px-3 py-1.5 hover:bg-yellow-50 hover:text-yellow-600 cursor-pointer">
+                    {{e.nom}} {{e.prenom}}
+                  </li>
+                </ul>
+              </div>
+              <div *ngIf="selectedExaminateur" class="mt-1 flex items-center gap-2 px-2 py-1 bg-yellow-50 border border-yellow-200 rounded">
+                <svg class="w-3.5 h-3.5 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+                <span class="text-[11px] font-medium text-gray-800">{{selectedExaminateur.nom}} {{selectedExaminateur.prenom}}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Boutons -->
+      <div class="flex justify-center gap-3">
+        <button type="button" (click)="onCancel()" class="px-6 py-2.5 text-gray-600 bg-white border border-gray-200 hover:bg-gray-50 rounded-lg text-[13px] font-medium transition-colors shadow-sm">
+          Annuler
+        </button>
+        <button type="submit" [disabled]="!isFormReady()" 
+                class="px-6 py-2.5 bg-[#F5A623] hover:bg-yellow-500 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg text-[13px] font-medium transition-all flex items-center gap-2 shadow-md">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          {{ soutenance?.statut === 'Planifiée' ? 'Enregistrer les modifications' : 'Valider la Planification' }}
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>

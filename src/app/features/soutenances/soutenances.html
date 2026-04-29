@@ -1,133 +1,132 @@
-<div class="animate-fade-in-up">
+<div class="h-full w-full flex flex-col">
   
-  <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+  <!-- En-tête -->
+  <div class="flex justify-between items-center mb-8">
     <div>
-      <h1 class="text-3xl font-bold tracking-tight text-white mb-1">Defense Management</h1>
-      <p class="text-gray-400 text-sm">Manage, schedule, and grade all university defenses.</p>
+      <h1 class="text-3xl font-bold text-white tracking-tight">Soutenances</h1>
+      <p class="text-gray-400 mt-1 text-sm">Gérez et consultez toutes les soutenances de l'ISIMS.</p>
     </div>
+    <!-- Bouton Nouvelle Soutenance -->
+    <button 
+      (click)="openCreateModal()"
+      class="bg-blue-600 hover:bg-blue-500 text-white px-5 py-2.5 rounded-lg font-medium transition-all duration-200 flex items-center gap-2 shadow-lg shadow-blue-500/20">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+      </svg>
+      Nouvelle Soutenance
+    </button>
+  </div>
+
+  <!-- Conteneur du Tableau -->
+  <div class="rounded-xl border border-gray-700/50 bg-gray-900/20 backdrop-blur-sm overflow-hidden shadow-2xl">
     
-    <div class="flex gap-3">
-      <div class="relative group">
-        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-          <svg class="w-4 h-4 text-gray-500 group-focus-within:text-brand-glow transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-        </div>
-        <input type="text" placeholder="Search by student or ID..." class="pl-10 pr-4 py-2 rounded-lg bg-gray-900/50 border border-gray-700/50 text-white text-sm focus:outline-none focus:border-brand-glow focus:ring-1 focus:ring-brand-glow transition-all w-64">
-      </div>
-      
-      <button (click)="openModal()" class="px-5 py-2 rounded-lg bg-brand-glow hover:bg-blue-500 text-white text-sm font-medium transition-all duration-300 shadow-[0_0_15px_rgba(59,130,246,0.3)] flex items-center gap-2">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
-        Schedule New
-      </button>
+    <!-- État de chargement -->
+    <div *ngIf="isLoading" class="p-10 text-center text-gray-400">
+      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto mb-4"></div>
+      Chargement...
+    </div>
+
+    <!-- Tableau -->
+    <div class="overflow-x-auto" *ngIf="!isLoading">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-gray-200 text-gray-800 text-xs uppercase tracking-widest font-bold">
+            <th class="p-5">ÉTUDIANT</th>
+            <th class="p-5">SUJET</th>
+            <th class="p-5">ENCADRANT</th>
+            <th class="p-5">DATE & SALLE</th>
+            <th class="p-5 text-center">STATUT</th>
+            <th class="p-5 text-right">ACTIONS</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-800/50 text-sm">
+          <tr *ngFor="let s of soutenances" class="hover:bg-white/5 transition-colors duration-150">
+            <!-- Étudiant -->
+            <td class="p-5">
+              <div class="font-bold text-gray-100">{{ s.etudiant.nom }} {{ s.etudiant.prenom }}</div>
+            </td>
+            <!-- Sujet -->
+            <td class="p-5 text-gray-300 font-medium max-w-xs truncate" [title]="s.sujet">
+              {{ s.sujet }}
+            </td>
+            <!-- Encadrant -->
+            <td class="p-5 text-gray-300 font-medium">
+              {{ s.encadrant.nom }} {{ s.encadrant.prenom }}
+            </td>
+            <!-- Date et Salle -->
+            <td class="p-5 text-gray-300 font-medium">
+              <div *ngIf="s.date">{{ s.date }} à {{ s.heureDebut }}</div>
+              <div *ngIf="s.salle" class="text-xs text-gray-400 mt-0.5">{{ s.salle.nomSalle }}</div>
+              <span *ngIf="!s.date" class="italic opacity-50">Non planifiée</span>
+            </td>
+            <!-- Statut -->
+            <td class="p-5 text-center">
+              <span class="px-4 py-1.5 rounded-full text-xs font-bold shadow-sm"
+                [ngClass]="{
+                  'bg-white text-gray-900': s.statut === 'Créée',
+                  'bg-yellow-100 text-yellow-800': s.statut === 'Planifiée',
+                  'bg-blue-100 text-blue-800': s.statut === 'Résultats publiés'
+                }">
+                {{ s.statut }}
+              </span>
+            </td>
+            
+            <!-- Actions -->
+            <td class="p-5 text-right">
+              <div class="flex items-center justify-end gap-1">
+                
+                <!-- Bouton Planifier (Visible si Créée OU Planifiée pour modification) -->
+                <button *ngIf="s.statut === 'Créée' || s.statut === 'Planifiée'" 
+                        (click)="openPlanifierModal(s)" 
+                        [title]="s.statut === 'Créée' ? 'Planifier' : 'Modifier la planification'" 
+                        class="text-yellow-500 hover:text-yellow-400 transition-colors p-2 hover:bg-yellow-500/10 rounded-lg">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                </button>
+
+                <!-- Bouton Saisir Notes (Visible si Planifiée) -->
+                <button *ngIf="s.statut === 'Planifiée'" (click)="openSaisirNotesModal(s)" title="Saisir les notes" class="text-green-500 hover:text-green-400 transition-colors p-2 hover:bg-green-500/10 rounded-lg">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                  </svg>
+                </button>
+
+                <!-- Bouton Modifier -->
+                <button *ngIf="s.statut !== 'Résultats publiés'" (click)="openEditModal(s)" title="Modifier" class="text-blue-400 hover:text-blue-300 transition-colors p-2 hover:bg-blue-500/10 rounded-lg">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
+                </button>
+
+                <!-- Bouton Supprimer -->
+                <button *ngIf="s.statut !== 'Résultats publiés'" (click)="deleteSoutenance(s.idSoutenance)" title="Supprimer" class="text-red-400 hover:text-red-300 transition-colors p-2 hover:bg-red-500/10 rounded-lg">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+
+              </div>
+            </td>
+          </tr>
+          <!-- Empty State -->
+          <tr *ngIf="soutenances.length === 0">
+            <td colspan="6" class="p-10 text-center text-gray-500">
+              Aucune soutenance trouvée.
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </div>
 
-  @if (isLoading) {
-    <div class="flex justify-center items-center h-64 rounded-2xl bg-brand-card/30 border border-gray-800/50 backdrop-blur-xl">
-      <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-brand-glow"></div>
-    </div>
-  } @else {
-    <div class="rounded-2xl bg-brand-card/30 border border-gray-800/50 backdrop-blur-xl overflow-hidden shadow-xl">
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
-          <thead>
-            <tr class="bg-gray-900/50 text-gray-400 text-xs uppercase tracking-wider">
-              <th class="p-4 font-semibold">ID</th>
-              <th class="p-4 font-semibold">Student</th>
-              <th class="p-4 font-semibold">Subject</th>
-              <th class="p-4 font-semibold">Status / Mention</th>
-              <th class="p-4 font-semibold text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-gray-800/50">
-            @for (soutenance of soutenances; track soutenance.idSoutenance) {
-              <tr class="hover:bg-gray-800/30 transition-colors duration-200 group">
-                <td class="p-4 font-mono text-xs text-brand-glow">#{{soutenance.idSoutenance}}</td>
-                <td class="p-4 text-white font-medium">{{soutenance.etudiant}}</td>
-                <td class="p-4 text-gray-300 text-sm truncate max-w-xs">{{soutenance.sujet}}</td>
-                
-                <td class="p-4">
-                  <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border"
-                        [ngClass]="soutenance.mention === 'PENDING' ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'">
-                    {{soutenance.mention}}
-                  </span>
-                </td>
-                
-                <td class="p-4 text-right">
-                  <div class="flex justify-end gap-2 opacity-70 group-hover:opacity-100 transition-opacity">
-                    <button class="p-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-blue-400 transition-colors border border-gray-700 hover:border-blue-500/50" title="Edit">
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-                    </button>
-                    <button (click)="deleteSoutenance(soutenance.idSoutenance)" class="p-2 rounded-lg bg-gray-800 hover:bg-red-900/30 text-red-400 transition-colors border border-gray-700 hover:border-red-500/50" title="Delete">
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            } @empty {
-              <tr>
-                <td colspan="5" class="p-8 text-center text-gray-500">
-                  <div class="flex flex-col items-center justify-center">
-                    <svg class="w-12 h-12 mb-3 opacity-20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path></svg>
-                    <p>No defenses found. Click "Schedule New" to add one.</p>
-                  </div>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    </div>
-  }
-
-  @if (isModalOpen) {
-    <div class="fixed inset-0 z-50 flex items-center justify-center bg-brand-dark/80 backdrop-blur-sm p-4 animate-fade-in-up">
-      <div class="w-full max-w-lg bg-brand-card border border-gray-700/50 rounded-2xl shadow-2xl overflow-hidden relative">
-        <div class="px-6 py-4 border-b border-gray-800/50 bg-gray-900/30 flex justify-between items-center relative overflow-hidden">
-          <div class="absolute top-[-50%] right-[-10%] w-32 h-32 bg-brand-glow/20 rounded-full blur-[40px]"></div>
-          <h2 class="text-lg font-bold text-white relative z-10">Schedule Defense</h2>
-          <button (click)="closeModal()" class="text-gray-400 hover:text-white transition-colors relative z-10">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-          </button>
-        </div>
-        <div class="p-6 space-y-4">
-          <div>
-            <label class="block text-xs font-medium text-gray-400 mb-1">Student Name</label>
-            <input type="text" [(ngModel)]="newDefense.etudiant" placeholder="e.g., Ascil Chtioui" 
-                   class="w-full px-4 py-2.5 rounded-lg bg-gray-900/50 border border-gray-700/50 text-white text-sm focus:outline-none focus:border-brand-glow focus:ring-1 focus:ring-brand-glow transition-all">
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-gray-400 mb-1">Project Subject</label>
-            <input type="text" [(ngModel)]="newDefense.sujet" placeholder="e.g., Padel Court Ecosystem" 
-                   class="w-full px-4 py-2.5 rounded-lg bg-gray-900/50 border border-gray-700/50 text-white text-sm focus:outline-none focus:border-brand-glow focus:ring-1 focus:ring-brand-glow transition-all">
-          </div>
-          <div class="grid grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-medium text-gray-400 mb-1">Date</label>
-              <input type="date" [(ngModel)]="newDefense.date" 
-                     class="w-full px-4 py-2.5 rounded-lg bg-gray-900/50 border border-gray-700/50 text-white text-sm focus:outline-none focus:border-brand-glow focus:ring-1 focus:ring-brand-glow transition-all color-scheme-dark">
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-gray-400 mb-1">Room (Salle)</label>
-              <select [(ngModel)]="newDefense.salle" 
-                      class="w-full px-4 py-2.5 rounded-lg bg-gray-900/50 border border-gray-700/50 text-white text-sm focus:outline-none focus:border-brand-glow focus:ring-1 focus:ring-brand-glow transition-all">
-                <option value="">Select Room...</option>
-                <option value="Amphi A">Amphi A</option>
-                <option value="Amphi B">Amphi B</option>
-                <option value="Lab 1">Lab 1</option>
-                <option value="Salle 102">Salle 102</option>
-              </select>
-            </div>
-          </div>
-        </div>
-        <div class="px-6 py-4 bg-gray-900/40 border-t border-gray-800/50 flex justify-end gap-3">
-          <button (click)="closeModal()" class="px-4 py-2 rounded-lg text-gray-300 hover:text-white hover:bg-gray-800 transition-all text-sm font-medium">
-            Cancel
-          </button>
-          <button (click)="saveDefense()" class="px-5 py-2 rounded-lg bg-brand-glow hover:bg-blue-500 text-white text-sm font-medium transition-all shadow-[0_0_15px_rgba(59,130,246,0.4)]">
-            Save & Schedule
-          </button>
-        </div>
-      </div>
-    </div>
-  }
+  <!-- Intégration de toutes les modales -->
+  <app-soutenance-form *ngIf="isCreateModalOpen" (closeForm)="closeCreateModal()" (formSaved)="refreshData()"></app-soutenance-form>
+  
+  <app-modifier-soutenance *ngIf="selectedSoutenanceForEdit" [soutenance]="selectedSoutenanceForEdit" (closeForm)="closeEditModal()" (formSaved)="refreshData()"></app-modifier-soutenance>
+  
+  <app-planifier-soutenance *ngIf="selectedSoutenanceForPlanning" [soutenance]="selectedSoutenanceForPlanning" (closeForm)="closePlanifierModal()" (formSaved)="refreshData()"></app-planifier-soutenance>
+  
+  <app-saisir-notes *ngIf="selectedSoutenanceForNotes" [soutenance]="selectedSoutenanceForNotes" (closeForm)="closeSaisirNotesModal()" (notesSaved)="refreshData()"></app-saisir-notes>
+  
 </div>

@@ -8,7 +8,7 @@ import { API_ROUTES } from '../config/api-routes.config';
 })
 export class DashboardService {
 
-  // Fausse data pour le rendu 2030
+  // Fausse data pour le rendu
   private mockSummary = {
     totalDefenses: 142,
     pendingDefenses: 12,
