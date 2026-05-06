@@ -1,0 +1,9 @@
+<div class="p-8 text-white">
+  <h2 class="text-2xl font-bold mb-6">Modifier Enseignant</h2>
+  <div class="space-y-4 max-w-md">
+    <input [(ngModel)]="enseignant.nom" class="w-full bg-gray-800 p-2 rounded" placeholder="Nom">
+    <input [(ngModel)]="enseignant.prenom" class="w-full bg-gray-800 p-2 rounded" placeholder="Prénom">
+    <input [(ngModel)]="enseignant.grade" class="w-full bg-gray-800 p-2 rounded" placeholder="Grade">
+    <button (click)="save()" class="bg-blue-600 px-4 py-2 rounded">Enregistrer</button>
+  </div>
+</div>
